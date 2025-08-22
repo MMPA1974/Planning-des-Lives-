@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planning des Lives</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Define CSS variables for colors, default to light mode */
+        :root {
+            /* Light mode colors (kept vibrant) */
+            --color-light-bg: #f3f4f6;
+            --color-light-text: #374151;
+            --color-light-main-container: #ffffff;
+            --color-light-table-header: #4f46e5; /* Indigo-600 */
+            --color-light-primary-text: #4338ca; /* Indigo-700 */
+            --color-light-link: #4f46e5;
+            --color-light-link-hover: #3730a3;
+            --color-light-tab-inactive: #e0e7ff; /* Indigo-100 */
+            --color-light-tab-active: #4f46e5;
+            --color-light-tab-inactive-hover: #c7d2fe; /* Indigo-200 */
+            --color-light-control-button-bg: #6366f1; /* Indigo-500 */
+            --color-light-control-button-hover: #4f46e5; /* Indigo-600 */
+            --color-light-checkbox-bg: #e5e7eb; /* gray-200 */
+            --color-light-checkbox-checked: #4f46e5; /* Indigo-600 */
+            --color-light-sound-active: #22c55e; /* Green-600 */
+            --color-light-sound-muted: #ef4444; /* Red-500 */
+            --color-light-sound-active-hover: #16a34a; /* Green-700 */
+            --color-light-sound-muted-hover: #dc2626; /* Red-600 */
+
+            /* Default to light mode variables */
+            --bg-color: var(--color-light-bg);
+            --text-color: var(--color-light-text);
+            --main-container-bg: var(--color-light-main-container);
+            --table-header-bg: var(--color-light-table-header);
+            --primary-text-color: var(--color-light-primary-text);
+            --link-color-main: var(--color-light-link);
+            --link-color-hover-main: var(--color-light-link-hover);
+            --tab-button-inactive-bg: var(--color-light-tab-inactive);
+            --tab-button-active-bg: var(--color-light-tab-active);
+            --tab-button-inactive-hover-bg: var(--color-light-tab-inactive-hover);
+            --control-button-bg: var(--color-light-control-button-bg);
+            --control-button-hover-bg: var(--color-light-control-button-hover);
+            --checkbox-bg: var(--color-light-checkbox-bg);
+            --checkbox-checked-bg: var(--color-light-checkbox-checked);
+            --sound-active-bg: var(--color-light-sound-active);
+            --sound-muted-bg: var(--color-light-sound-muted);
+            --sound-active-hover-bg: var(--color-light-sound-active-hover);
+            --sound-muted-hover-bg: var(--color-light-sound-muted-hover);
+        }
+
+        /* Dark mode colors based on user's request (blue, cream, yellow, orange) */
+        body.dark-mode {
+            --color-dark-bg: #1a202c; /* Dark Blue-Gray */
+            --color-dark-surface: #2d3748; /* Slightly Lighter Dark Blue-Gray for main container */
+            --color-dark-text: #f7fafc; /* Off-White/Cream */
+            --color-dark-table-header: #3182ce; /* Medium Blue */
+            --color-dark-primary-text: #ecc94b; /* Yellow for session titles */
+            --color-dark-link: #ed8936; /* Orange for links */
+            --color-dark-link-hover: #dd6b20; /* Darker Orange hover */
+            --color-dark-tab-inactive: #4a5568; /* Dark Blue-Gray for inactive tabs */
+            --color-dark-tab-active: #ed8936; /* Orange for active tab */
+            --color-dark-tab-inactive-hover: #3182ce; /* Medium Blue for inactive hover */
+            --color-dark-control-button-bg: #4299e1; /* A good blue for control buttons */
+            --color-dark-control-button-hover: #3182ce; /* Darker blue hover */
+            --color-dark-checkbox-bg: #a0aec0; /* Light Gray/Blue-Gray for checkbox */
+            --color-dark-checkbox-checked: #3182ce; /* Matching table header blue */
+            --color-dark-sound-active: #48bb78; /* Green for active sound */
+            --color-dark-sound-muted: #e53e3e; /* Red for muted sound */
+            --color-dark-sound-active-hover: #38a169;
+            --color-dark-sound-muted-hover: #c53030;
+
+            /* Apply dark mode variables */
+            --bg-color: var(--color-dark-bg);
+            --text-color: var(--color-dark-text);
+            --main-container-bg: var(--color-dark-surface);
+            --table-header-bg: var(--color-dark-table-header);
+            --primary-text-color: var(--color-dark-primary-text);
+            --link-color-main: var(--color-dark-link);
+            --link-color-hover-main: var(--color-dark-link-hover);
+            --tab-button-inactive-bg: var(--color-dark-tab-inactive);
+            --tab-button-active-bg: var(--color-dark-tab-active);
+            --tab-button-inactive-hover-bg: var(--color-dark-tab-inactive-hover);
+            --control-button-bg: var(--color-dark-control-button-bg);
+            --control-button-hover-bg: var(--color-dark-control-button-hover);
+            --checkbox-bg: var(--color-dark-checkbox-bg);
+            --checkbox-checked-bg: var(--color-dark-checkbox-checked);
+            --sound-active-bg: var(--color-dark-sound-active);
+            --sound-muted-bg: var(--color-dark-sound-muted);
+            --sound-active-hover-bg: var(--color-dark-sound-active-hover);
+            --sound-muted-hover-bg: var(--color-dark-sound-muted-hover);
+        }
+
+        /* Apply CSS variables to elements */
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+        .main-container {
+            background-color: var(--main-container-bg);
+        }
+        .table-header {
+            background-color: var(--table-header-bg);
+        }
+        .text-primary-color {
+            color: var(--primary-text-color);
+        }
+        .link-color {
+            color: var(--link-color-main);
+        }
+        .link-color:hover {
+            color: var(--link-color-hover-main);
+        }
+        .tab-button {
+            background-color: var(--tab-button-inactive-bg);
+            color: var(--text-color); /* Tab text color is always the main text color */
+        }
+        .tab-button.active {
+            background-color: var(--tab-button-active-bg);
+            color: white; /* Active tab text always white for high contrast */
+        }
+        .tab-button:hover:not(.active) {
+            background-color: var(--tab-button-inactive-hover-bg);
+        }
+        .control-button {
+            background-color: var(--control-button-bg); /* Default for theme toggle */
+            color: white;
+            transition: background-color 0.3s ease; /* Smooth transition for color change */
+        }
+        .control-button:hover {
+            background-color: var(--control-button-hover-bg);
+        }
+        /* Specific styles for the sound button, overriding control-button bg */
+        .sound-button.active-sound {
+            background-color: var(--sound-active-bg);
+        }
+        .sound-button.active-sound:hover {
+            background-color: var(--sound-active-hover-bg);
+        }
+        .sound-button.muted-sound {
+            background-color: var(--sound-muted-bg);
+        }
+        .sound-button.muted-sound:hover {
+            background-color: var(--sound-muted-hover-bg);
+        }
+
+        .checkbox-label {
+            background-color: var(--checkbox-bg);
+        }
+        input[type="checkbox"]:checked + .checkbox-label {
+            background-color: var(--checkbox-checked-bg);
+            border-color: var(--checkbox-checked-bg);
+        }
+
+        /* Custom scrollbar for table on small screens */
+        .overflow-x-auto::-webkit-scrollbar {
+            height: 8px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-track {
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-thumb {
+            background: #9ca3af;
+            border-radius: 10px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+        body.dark-mode .overflow-x-auto::-webkit-scrollbar-track {
+            background: #4b5563;
+        }
+        body.dark-mode .overflow-x-auto::-webkit-scrollbar-thumb {
+            background: #6b7280;
+        }
+        body.dark-mode .overflow-x-auto::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        /* Tab grid layout for 3x3 */
+        .instructor-tabs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); /* Adjust minmax as needed */
+            gap: 1rem; /* Space between buttons */
+        }
+        @media (min-width: 640px) { /* sm breakpoint */
+            .instructor-tabs-grid {
+                grid-template-columns: repeat(3, 1fr); /* 3 columns for small screens and up */
+            }
+        }
+        @media (min-width: 1024px) { /* lg breakpoint */
+            .instructor-tabs-grid {
+                grid-template-columns: repeat(3, 1fr); /* Still 3 columns for large screens */
+            }
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-6 lg:p-8">
+    <div class="max-w-7xl mx-auto main-container p-6 sm:p-8 lg:p-10 rounded-xl shadow-lg">
+        <header class="mb-8 text-center">
+            <h1 class="text-3xl sm:text-4xl font-bold mb-2 text-primary-color">Planning des Lives</h1>
+            <p class="text-lg text-gray-600">
+                Organisé par Sophie MARTINEZ, Maud BAUDOIN, Anaïs Rehibi,<br>
+                Dimitri Niepceron, Henda Ben Jedla, Brigitte VENANCIO, Christèle LECOINTE
+            </p>
+            <div class="w-24 h-1 bg-indigo-500 mx-auto mt-4 rounded-full"></div>
+        </header>
+
+        <div class="flex flex-col sm:flex-row justify-center gap-4 mb-8">
+            <button id="theme-toggle-button" class="control-button py-2 px-4 rounded-lg flex items-center justify-center shadow-md hover:shadow-lg transition-all duration-200 ease-in-out">
+                <i class="fas fa-moon mr-2"></i> Mode Sombre
+            </button>
+            <button id="sound-toggle-button" class="control-button sound-button py-2 px-4 rounded-lg flex items-center justify-center shadow-md hover:shadow-lg transition-all duration-200 ease-in-out">
+                <i class="fas fa-volume-up mr-2"></i> Son Actif
+            </button>
+        </div>
+
+        <nav class="mb-8 instructor-tabs-grid" id="instructor-tabs">
+            <!-- Instructor tabs will be injected here by JavaScript -->
+        </nav>
+
+        <main id="live-content">
+            <div class="overflow-x-auto rounded-lg shadow-md">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="table-header">
+                        <tr>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider rounded-tl-lg">Date</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Titre du cours</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">Lien du live</th>
+                            <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-white uppercase tracking-wider rounded-tr-lg">Suivi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="live-sessions-table-body" class="bg-white divide-y divide-gray-200">
+                        <!-- Live session rows will be injected here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-sm text-gray-500 mt-6 text-center">
+                *Remarque : Les liens sont fonctionnels s'ils sont fournis dans les données, sinon le titre de la session agit comme un placeholder non cliquable.*
+            </p>
+        </main>
+    </div>
+
+    <script>
+        // Données brutes fournies par l'utilisateur, combinées et nettoyées
+        const rawData = `Christèle LECOINTE	28/02/2024	ADMINISTRATION DU PERSONNEL : Les formalités d'embauche	https://app.comptalia.com/v3/events/65790/stream?type=0
+Christèle LECOINTE	31/03/2025	DÉPLOIEMENT DE LA STRATÉGIE RH... Rémunération, politique RH et digitalisation	https://app.comptalia.com/v3/events/83034/stream?type=0
+Christèle LECOINTE	15/01/2024	Filière RH - Le temps de travail	https://app.comptalia.com/v3/events/63116/stream?type=0
+Christèle LECOINTE	07/10/2024	L'inspection du travail	https://app.comptalia.com/v3/events/74925/stream?type=0
+Christèle LECOINTE	11/02/2025	L'URSSAF et le controle URSSAF	https://app.comptalia.com/v3/events/84592/stream?type=0
+Christèle LECOINTE	03/03/2025	LA GRÈVE ET LE LOCK-OUT	https://app.comptalia.com/v3/events/83039/stream?type=0
+Christèle LECOINTE	05/04/2024	La rédaction du contrat de travail	https://app.comptalia.com/v3/events/65535/stream?type=0
+Christèle LECOINTE	12/04/2024	La rupture conventionnelle	https://app.comptalia.com/v3/events/68503/stream?type=0
+Christèle LECOINTE	09/04/2024	Le comité social et économique (CSE)	https://app.comptalia.com/v3/events/68413/stream?type=0
+Christèle LECOINTE	17/03/2025	LE COMITÉ SOCIAL ET ÉCONOMIQUE (CSE) - 1/2	https://app.comptalia.com/v3/events/83040/stream?type=0
+Christèle LECOINTE	24/03/2025	LE COMITÉ SOCIAL ET ÉCONOMIQUE (CSE) - 2/2	https://app.comptalia.com/v3/events/83041/stream?type=0
+Christèle LECOINTE	30/01/2025	Le contrat de travail temporaire (l'intérim)	https://app.comptalia.com/v3/events/82087/stream?type=0
+Christèle LECOINTE	26/02/2024	LE CONTRAT DE TRAVAIL TEMPORAIRE (l'intérim)	https://app.comptalia.com/v3/events/65235/stream?type=0
+Christèle LECOINTE	25/03/2024	Les instances représentatives du personnel (IRP)	https://app.comptalia.com/v3/events/65536/stream?type=0
+Christèle LECOINTE	10/03/2025	MANAGEMENT DU SERVICE RESSOURCES HUMAINES : RH et prévention des RPS	https://app.comptalia.com/v3/events/83035/stream?type=0
+Christèle LECOINTE	14/03/2024	PILOTAGE DE L'ADMINISTRATION DU PERSONNEL : Les différentes formes de ruptures	https://app.comptalia.com/v3/events/66284/stream?type=0
+Christèle LECOINTE	07/03/2024	PILOTAGE DE L'ADMINISTRATION DU PERSONNEL : Rémunération - salaire, participation...	https://app.comptalia.com/v3/events/65567/stream?type=0
+Christèle LECOINTE	22/04/2024	PILOTER LA PERFORMANCE DES RH... Le contentieux en droit du travail	https://app.comptalia.com/v3/events/68328/stream?type=0
+Christèle LECOINTE	28/04/2025	PILOTER LA PERFORMANCE DES RH... Le controle de l'inspection du travail	https://app.comptalia.com/v3/events/83036/stream?type=0
+Anaïs Rehibi	11/06/2025	CE QUE L'ON APPELLE "BULLETINS MODÈLES" SUR SAGE PAIE OU PROFIL DE PAIE | Prise en main de Sage	https://app.comptalia.com/v3/events/89208/stream?type=0
+Anaïs Rehibi	03/04/2025	L'ENVIRONNEMENT SAGE : Ouvrir une base, créer un dossier, se familiariser avec les rubriques	https://app.comptalia.com/v3/events/86970/stream
+Dimitri Niepceron	21/01/2025	Sage Paie : Installation de SAGE sur Mac	https://app.comptalia.com/v3/events/82080/stream
+Dimitri Niepceron	20/01/2025	Sage Paie : Installation de SAGE sur PC (environnement Windows)	https://app.comptalia.com/v3/events/82081/stream
+Henda Ben Jedla	26/03/2024	Sage Paie: Se familiariser avec les rubriques et les constantes de Sage Paie	https://app.comptalia.com/v3/events/65306/stream
+Henda Ben Jedla	27/03/2024	Sage Paie -Ce que l'on appelle "Bulletins Modèles" sur Sage Paie	https://app.comptalia.com/v3/events/65305/stream
+Henda Ben Jedla	23/09/2024	GERER LES PROFILS DE PAIE SUR SAGE ET LES INTEGRER DANS LA MODELISATION COMPTABLE	https://app.comptalia.com/v3/events/74883/stream
+Henda Ben Jedla	30/10/2024	Le traitement de la paie et ses subtilités sur Sage Paie	https://app.comptalia.com/v3/events/77705/stream
+Sophie MARTINEZ	16/07/2024	Bases de cotisations et charges sociales | PG-AC 2024-2026 - GC 2024-2026 - PG-SC	https://app.comptalia.com/v3/events/71055/stream
+Sophie MARTINEZ	18/12/2024	Bases de cotisations et charges sociales 2	https://app.comptalia.com/v3/events/77960/stream
+Sophie MARTINEZ	19/09/2023	Pilotage de l'administration du personnel : Notion de base en paie	https://app.comptalia.com/v3/events/56083/stream
+Sophie MARTINEZ	08/10/2024	Base CSG CRDS - Net imposable - Net social - Net à payer/Prélèvement à la source : cas particulier des IJSS subrogées et des contrats courts	https://app.comptalia.com/v3/events/74933/stream
+Sophie MARTINEZ	21/01/2025	Base CSG CRDS - Net imposable - Net social - Net à payer/Prélèvement à la source : cas particulier des IJSS subrogées et des contrats courts	https://app.comptalia.com/v3/events/81382/stream
+Sophie MARTINEZ	14/10/2024	Les fondamentaux de la paie : Les composants du brut (01)	https://app.comptalia.com/v3/events/72058/stream
+Sophie MARTINEZ	14/10/2024	LES FONDAMENTAUX DE LA PAIE : Les composants du brut (02)	https://app.comptalia.com/v3/events/72059/stream
+Sophie MARTINEZ	14/10/2024	LES FONDAMENTAUX DE LA PAIE : Les composants du brut (03)	https://app.comptalia.com/v3/events/77958/stream
+Sophie MARTINEZ	21/11/2024	Rapprochement paie - Comptabilité : Gérer les écarts entre paie et comptabilité	https://app.comptalia.com/v3/events/74946/stream
+Sophie MARTINEZ	19/11/2024	Les paies spécifiques : Les apprentis	https://app.comptalia.com/v3/events/74942/stream
+Sophie MARTINEZ	23/12/2024	Gestion de paie : Cas pratique - Contrôle des bruts et établissement du bulletin de salaire	https://app.comptalia.com/v3/events/74943/stream
+Sophie MARTINEZ	23/12/2024	GESTION DE LA PAIE | Cas pratique - Etablissement d'un bulletin de salaire global	https://app.comptalia.com/v3/events/83328/stream
+Sophie MARTINEZ	14/04/2025	GESTION DE LA PAIE | Cas pratique - Etablissement d'un bulletin de salaire global( la suite)	https://app.comptalia.com/v3/events/87279/stream?type=0
+Sophie MARTINEZ	14/04/2025	GESTION DE LA PAIE : La réduction générale de cotisations patronales - Cas pratique	https://app.comptalia.com/v3/events/83323/stream
+Sophie MARTINEZ	18/04/2025	La réduction générale de cotisations patronales - Approfondir le calcul de la réduction des cotisations patronales.	https://app.comptalia.com/v3/events/83324/stream
+Sophie MARTINEZ	22/04/2024	Les paies spécifiques - Les apprentis	https://app.comptalia.com/v3/events/83325/stream
+Maud BAUDOIN	21/10/2024	Calcul de l'indemnité de licenciement - Cas pratique	https://app.comptalia.com/v3/events/77356/stream
+Maud BAUDOIN	11/10/2024	Calcul des IJSS et cas pratiques - Calcul des IJSS et cas pratique	https://app.comptalia.com/v3/events/73328/stream
+Maud BAUDOIN	10/10/2024	Calcul du maintien de salaire et cas pratique	https://app.comptalia.com/v3/events/73327/stream
+Maud BAUDOIN	07/10/2024	La rémunération brute : congés payés	https://app.comptalia.com/v3/events/73326/stream?type=0
+Maud BAUDOIN	04/10/2024	La rémunération brute : heures complémentaires	https://app.comptalia.com/v3/events/73325/stream?type=0
+Maud BAUDOIN	03/10/2024	Les heures supplémentaires et leur valorisation	https://app.comptalia.com/v3/events/73324/stream?type=0
+Maud BAUDOIN	01/10/2024	Le temps partiel et le calcul de la paie	https://app.comptalia.com/v3/events/73323/stream?type=0
+Maud BAUDOIN	19/07/2024	Les bases de calcul des cotisations sociales	https://app.comptalia.com/v3/events/71814/stream?type=0
+Maud BAUDOIN	15/07/2024	Le calcul de la retenue pour absence / Cas pratique	https://app.comptalia.com/v3/events/71815/stream?type=0
+Maud BAUDOIN	09/04/2024	Les indemnités de licenciement	https://app.comptalia.com/v3/events/67515/stream?type=0
+Maud BAUDOIN	26/03/2024	Calcul des IJSS et cas pratique	https://app.comptalia.com/v3/events/66359/stream
+Maud BAUDOIN	25/03/2024	Calcul du maintien de salaire et cas pratique	https://app.comptalia.com/v3/events/66354/stream
+Maud BAUDOIN	12/03/2024	Congés payés et ICP / Cas pratique	https://app.comptalia.com/v3/events/65534/stream?type=0
+Maud BAUDOIN	01/03/2024	Les heures supplémentaires / complémentaires	https://app.comptalia.com/v3/events/65341/stream?type=0
+Maud BAUDOIN	19/02/2024	L'édition des documents de suspension du contrat de travail	https://app.comptalia.com/v3/events/64880/stream?type=0
+Brigitte VENANCIO	22/05/2025	PAIE : Primes, Avantages en Nature, Frais professionnel et titres restaurant	https://app.comptalia.com/v3/events/83406/stream?type=0
+Brigitte VENANCIO	05/05/2025	Gestion administrative liée au départ des salariés	https://app.comptalia.com/v3/events/83407/stream?type=0
+Brigitte VENANCIO	17/04/2025	Gestion administrative liée aux procédures de licenciement et rupture	https://app.comptalia.com/v3/events/83408/stream?type=0
+Brigitte VENANCIO	10/03/2025	Déclaration accident du travail, comment la compléter	https://app.comptalia.com/v3/events/82615/stream?type=0
+Brigitte VENANCIO	13/02/2025	Gestion administrative liée à l'embauche	https://app.comptalia.com/v3/events/82614/stream?type=0
+Brigitte VENANCIO	09/12/2024	PAIE : Primes, Avantages en Nature, Frais professionnel et titres restaurant	https://app.comptalia.com/v3/events/75289/stream?type=0
+Brigitte VENANCIO	05/11/2024	Gestion administrative liée au départ des salariés	https://app.comptalia.com/v3/events/75286/stream?type=0
+Brigitte VENANCIO	29/10/2024	PAIE : Gestion administrative liée à l'embauche	https://app.comptalia.com/v3/events/75285/stream?type=0
+Brigitte VENANCIO	17/10/2024	Déclaration accident du travail	https://app.comptalia.com/v3/events/75283/stream?type=0
+Brigitte VENANCIO	19/09/2024	Gestion administrative liée à l'embauche	https://app.comptalia.com/v3/events/74509/stream?type=0
+Brigitte VENANCIO	18/07/2024	Gestion administrative liée au départ des salariés	https://app.comptalia.com/v3/events/71494/stream?type=0
+Brigitte VENANCIO	15/07/2024	Gestion administrative liée aux procédures de licenciement et rupture	https://app.comptalia.com/v3/events/71493/stream?type=0
+Brigitte VENANCIO	11/07/2024	Complétude déclaration accident du travail	https://app.comptalia.com/v3/events/71492/stream?type=0
+Brigitte VENANCIO	08/07/2024	Gestion administrative liée à l'embauche	https://app.comptalia.com/v3/events/71491/stream?type=0
+Brigitte VENANCIO	21/03/2024	PAIE : Les congés payés	https://app.comptalia.com/v3/events/66324/stream?type=0
+Brigitte VENANCIO	11/03/2024	PAIE : La gestion des absences	https://app.comptalia.com/v3/events/66025/stream?type=0
+Brigitte VENANCIO	08/02/2024	Déclaration accident du travail	https://app.comptalia.com/v3/events/64489/stream?type=0
+Brigitte VENANCIO	05/02/2024	PAIE : Gestion administrative liée à l'embauche	https://app.comptalia.com/v3/events/64488/stream?type=0`;
+
+        /**
+         * Parses the raw text data into a structured array of objects.
+         * Each object represents a live session with its details, including instructor.
+         * The expected format is: Intervenant<TAB>Date<TAB>Titre du cours<TAB>Lien du live
+         * @returns {Array<Object>} An array of live session objects.
+         */
+        function parseLiveSessions(data) {
+            const lines = data.trim().split('\n');
+            const sessions = [];
+
+            const monthMap = {
+                'janvier': 0, 'février': 1, 'mars': 2, 'avril': 3, 'mai': 4, 'juin': 5,
+                'juillet': 6, 'août': 7, 'septembre': 8, 'octobre': 9, 'novembre': 10, 'décembre': 11
+            };
+
+            lines.forEach(line => {
+                const trimmedLine = line.trim();
+
+                // Skip any empty lines
+                if (!trimmedLine) {
+                    return;
+                }
+
+                const parts = trimmedLine.split('\t');
+                // The new clean data format has exactly 4 columns: Intervenant, Date, Titre du cours, Lien du live
+                if (parts.length !== 4) {
+                    console.warn("Ligne ignorée en raison d'un nombre de colonnes inattendu (attendu 4):", trimmedLine);
+                    return;
+                }
+
+                let sessionData = {
+                    date: '',
+                    timestamp: null, // For sorting by date
+                    sessionTitle: '',
+                    link: '',
+                    id: '', // Unique ID for local storage tracking
+                    instructor: parts[0].trim() // Instructor is explicitly the first column
+                };
+
+                let datePart = parts[1].trim(); // Date is the second column
+                let parsedDate = null;
+
+                // Handle date parsing (DD/MM/YYYY or 'jour DD mois YYYY')
+                const formalDateMatch = datePart.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+                const informalDateMatch = datePart.match(/(lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)?\s*(\d{1,2})\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\s+(\d{4})/i);
+
+                if (formalDateMatch) {
+                    const [_, day, month, year] = formalDateMatch;
+                    parsedDate = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                    sessionData.date = `${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year}`;
+                } else if (informalDateMatch) {
+                    const [_, dayOfWeek, day, monthName, year] = informalDateMatch;
+                    const monthIndex = monthMap[monthName.toLowerCase()];
+                    if (monthIndex !== undefined) {
+                        parsedDate = new Date(parseInt(year), monthIndex, parseInt(day));
+                        sessionData.date = `${day.padStart(2, '0')}/${(monthIndex + 1).toString().padStart(2, '0')}/${year}`;
+                    }
+                } else {
+                    console.warn("Impossible de parser le format de date pour le tri:", datePart);
+                    sessionData.date = datePart;
+                    parsedDate = new Date(); // Fallback to current date for timestamp if parsing fails
+                }
+                sessionData.timestamp = parsedDate ? parsedDate.getTime() : 0;
+
+                sessionData.sessionTitle = parts[2] ? parts[2].trim() : ''; // Title is the third column
+                sessionData.link = parts[3] ? parts[3].trim() : ''; // Link is the fourth column
+
+                // Fallback for empty link (use session title for display if link is empty or not a valid URL)
+                // This ensures the link column always displays something meaningful.
+                if (!sessionData.link || (!sessionData.link.startsWith('http://') && !sessionData.link.startsWith('https://'))) {
+                    sessionData.link = sessionData.sessionTitle;
+                }
+
+                // Generate a unique ID for local storage based on cleaned data
+                // Using date, sessionTitle, and instructor for robust uniqueness
+                sessionData.id = btoa(sessionData.date + sessionData.sessionTitle + sessionData.instructor).replace(/=/g, '');
+
+                sessions.push(sessionData);
+            });
+            return sessions;
+        }
+
+        /**
+         * Groups sessions by instructor and sorts them chronologically (latest first).
+         * @param {Array<Object>} sessions - The raw parsed sessions.
+         * @returns {Object} An object where keys are instructor names and values are sorted arrays of their sessions.
+         */
+        function groupAndSortSessions(sessions) {
+            const grouped = {};
+            sessions.forEach(session => {
+                if (!grouped[session.instructor]) {
+                    grouped[session.instructor] = [];
+                }
+                grouped[session.instructor].push(session);
+            });
+
+            // Sort each instructor's sessions by date (latest first)
+            for (const instructor in grouped) {
+                grouped[instructor].sort((a, b) => b.timestamp - a.timestamp);
+            }
+            return grouped;
+        }
+
+        /**
+         * Displays the live sessions for a given instructor in the table.
+         * @param {Array<Object>} sessions - The array of sessions to display.
+         * @param {Object} checkedStates - Object containing the checked state of each session.
+         */
+        function displayLiveSessions(sessions, checkedStates) {
+            const tableBody = document.getElementById('live-sessions-table-body');
+            tableBody.innerHTML = ''; // Clear existing rows
+
+            sessions.forEach((session, index) => {
+                const row = document.createElement('tr');
+                row.className = `border-b border-gray-200 ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-gray-100 transition-colors duration-200`;
+
+                // Determine if the link is a valid URL
+                const isUrl = session.link.startsWith('http://') || session.link.startsWith('https://');
+                const linkContent = isUrl ?
+                    `<a href="${session.link}" target="_blank" rel="noopener noreferrer" class="link-color hover:underline focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 rounded-md">Ouvrir le live</a>` :
+                    `<span class="text-gray-700">${session.link}</span>`;
+
+                // Checkbox state
+                const isChecked = checkedStates[session.id] || false;
+
+                row.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-800">${session.date}</td>
+                    <td class="px-4 py-3 text-sm text-primary-color font-medium">${session.sessionTitle}</td>
+                    <td class="px-4 py-3 text-sm text-gray-800">${linkContent}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-center">
+                        <label for="checkbox-${session.id}" class="inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="checkbox-${session.id}" data-session-id="${session.id}" ${isChecked ? 'checked' : ''}
+                                class="sr-only peer" onchange="handleCheckboxChange(this)">
+                            <div class="w-8 h-4 rounded-full shadow-inner checkbox-label peer-checked:bg-indigo-600 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500 peer-focus:ring-offset-2 transition-colors duration-200 ease-in-out">
+                                <div class="w-4 h-4 rounded-full bg-white shadow-md transform peer-checked:translate-x-4 transition-transform duration-200 ease-in-out"></div>
+                            </div>
+                        </label>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        /**
+         * Renders the instructor tabs and sets up click handlers.
+         * @param {Object} groupedSessions - The sessions grouped by instructor.
+         * @param {string} activeInstructor - The name of the instructor whose tab should be active.
+         */
+        function renderInstructorTabs(groupedSessions, activeInstructor) {
+            const tabsContainer = document.getElementById('instructor-tabs');
+            tabsContainer.innerHTML = ''; // Clear existing tabs
+
+            const instructors = Object.keys(groupedSessions).sort(); // Sort instructors alphabetically
+            instructors.forEach(instructor => {
+                const button = document.createElement('button');
+                button.textContent = instructor;
+                button.className = `tab-button py-2 px-4 rounded-lg font-medium transition-all duration-200 ease-in-out shadow-sm hover:shadow-md ${instructor === activeInstructor ? 'active' : ''}`;
+                button.onclick = () => {
+                    playClickSound(); // Play sound on tab click
+                    displayLiveSessions(groupedSessions[instructor], getCheckedStates());
+                    renderInstructorTabs(groupedSessions, instructor); // Re-render tabs to set active state
+                    localStorage.setItem('activeInstructor', instructor); // Save active tab
+                };
+                tabsContainer.appendChild(button);
+            });
+        }
+
+        // --- Theme Toggle Logic ---
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+                document.getElementById('theme-toggle-button').innerHTML = '<i class="fas fa-sun mr-2"></i> Mode Clair';
+            } else {
+                document.body.classList.remove('dark-mode');
+                document.getElementById('theme-toggle-button').innerHTML = '<i class="fas fa-moon mr-2"></i> Mode Sombre';
+            }
+        }
+
+        function toggleTheme() {
+            const isDarkMode = document.body.classList.toggle('dark-mode');
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
+            document.getElementById('theme-toggle-button').innerHTML = isDarkMode ? '<i class="fas fa-sun mr-2"></i> Mode Clair' : '<i class="fas fa-moon mr-2"></i> Mode Sombre';
+            playClickSound(); // Play sound on theme toggle
+        }
+
+        // --- Sound Control Logic ---
+        let audioContext;
+        let masterGainNode;
+        let soundEnabled = true;
+
+        function initAudio() {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    masterGainNode = audioContext.createGain();
+                    masterGainNode.connect(audioContext.destination);
+
+                    const storedSound = localStorage.getItem('soundEnabled');
+                    if (storedSound !== null) {
+                        soundEnabled = JSON.parse(storedSound);
+                    }
+                    masterGainNode.gain.value = soundEnabled ? 1 : 0;
+                }
+            } catch (e) {
+                console.error("Erreur lors de l'initialisation de l'API audio:", e);
+                soundEnabled = false; // Disable sound if API fails
+            }
+            updateSoundButtonIcon();
+        }
+
+        function playClickSound() {
+            if (soundEnabled && audioContext) {
+                try {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(masterGainNode);
+
+                    oscillator.type = 'sine';
+                    oscillator.frequency.setValueAtTime(880, audioContext.currentTime); // High pitch for click
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+
+                    oscillator.start();
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.05);
+                    oscillator.stop(audioContext.currentTime + 0.05);
+                } catch (e) {
+                    console.error("Erreur lors de la lecture du son:", e);
+                }
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            localStorage.setItem('soundEnabled', JSON.stringify(soundEnabled));
+            if (masterGainNode) {
+                masterGainNode.gain.value = soundEnabled ? 1 : 0;
+            }
+            updateSoundButtonIcon();
+            playClickSound(); // Play sound when toggling (if enabled)
+        }
+
+        function updateSoundButtonIcon() {
+            const soundButton = document.getElementById('sound-toggle-button');
+            if (soundButton) {
+                soundButton.innerHTML = soundEnabled ? '<i class="fas fa-volume-up mr-2"></i> Son Actif' : '<i class="fas fa-volume-mute mr-2"></i> Son Muet';
+                // Remove previous specific color classes
+                soundButton.classList.remove('active-sound', 'muted-sound');
+
+                if (soundEnabled) {
+                    soundButton.classList.add('active-sound');
+                } else {
+                    soundButton.classList.add('muted-sound');
+                }
+            }
+        }
+
+
+        // --- Checkbox & Local Storage Logic ---
+        const CHECKBOX_STORAGE_KEY = 'liveSessionsCheckedStates';
+
+        /**
+         * Saves the checked state of a session to local storage.
+         * @param {string} sessionId - The unique ID of the session.
+         * @param {boolean} isChecked - The new checked state.
+         */
+        function saveCheckedState(sessionId, isChecked) {
+            let checkedStates = JSON.parse(localStorage.getItem(CHECKBOX_STORAGE_KEY) || '{}');
+            checkedStates[sessionId] = isChecked;
+            localStorage.setItem(CHECKBOX_STORAGE_KEY, JSON.stringify(checkedStates));
+        }
+
+        /**
+         * Retrieves all checked states from local storage.
+         * @returns {Object} An object mapping session IDs to their checked states.
+         */
+        function getCheckedStates() {
+            return JSON.parse(localStorage.getItem(CHECKBOX_STORAGE_KEY) || '{}');
+        }
+
+        /**
+         * Handles the change event for a checkbox.
+         * @param {HTMLInputElement} checkbox - The checkbox element that changed.
+         */
+        function handleCheckboxChange(checkbox) {
+            const sessionId = checkbox.dataset.sessionId;
+            saveCheckedState(sessionId, checkbox.checked);
+            playClickSound(); // Play sound on checkbox click
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeTheme(); // Set initial theme
+            initAudio(); // Initialize audio context
+
+            const allSessions = parseLiveSessions(rawData);
+            const groupedSessions = groupAndSortSessions(allSessions);
+
+            let activeInstructor = localStorage.getItem('activeInstructor');
+            // If no active instructor saved or the saved one doesn't exist, default to the first one alphabetically
+            const instructors = Object.keys(groupedSessions).sort();
+            if (!activeInstructor || !groupedSessions[activeInstructor]) {
+                activeInstructor = instructors[0];
+            }
+
+            renderInstructorTabs(groupedSessions, activeInstructor);
+            displayLiveSessions(groupedSessions[activeInstructor], getCheckedStates());
+
+            // Event listeners for control buttons
+            document.getElementById('theme-toggle-button').addEventListener('click', toggleTheme);
+            document.getElementById('sound-toggle-button').addEventListener('click', toggleSound);
+
+             // Attach global click listener to initialize audio for autoplay policies
+            document.body.addEventListener('click', () => {
+                if (!audioContext) {
+                    initAudio();
+                }
+            }, { once: true }); // Only trigger once
+        });
+
+        // Make handleCheckboxChange globally accessible
+        window.handleCheckboxChange = handleCheckboxChange;
+    </script>
+</body>
+</html>
